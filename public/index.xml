@@ -1,48 +1,26 @@
-<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
-  <channel>
-    <title>Anil Madamala</title>
-    <link>http://amadamala.com/</link>
-    <description>Recent content on Anil Madamala</description>
-    <generator>Hugo -- gohugo.io</generator>
-    <language>en-us</language>
-    <lastBuildDate>Thu, 26 Nov 2026 22:55:00 -0800</lastBuildDate>
-    
-	<atom:link href="http://amadamala.com/index.xml" rel="self" type="application/rss+xml" />
-    
-    
-    <item>
-      <title>Calibrating an LLM judge against human labels</title>
-      <link>http://amadamala.com/posts/calibrating-llm-judge/</link>
-      <pubDate>Thu, 26 Nov 2026 22:55:00 -0800</pubDate>
-      
-      <guid>http://amadamala.com/posts/calibrating-llm-judge/</guid>
-      <description>An LLM judge is a model that reads the output of another model and decides whether the output is good. Teams use LLM judges because people are too slow to grade every output, and exact string matching can&amp;rsquo;t grade open-ended answers.
-The problem is that a judge is also a model, and a judge makes mistakes. If you report &amp;ldquo;92% of answers passed&amp;rdquo; and the judge is wrong on one answer in five, nobody knows what the 92% means.</description>
-    </item>
-    
-    <item>
-      <title>Implementing HashTable in Java</title>
-      <link>http://amadamala.com/posts/implementing-hashtable-in-java/</link>
-      <pubDate>Fri, 08 Apr 2016 22:28:00 -0800</pubDate>
-      
-      <guid>http://amadamala.com/posts/implementing-hashtable-in-java/</guid>
-      <description>I have been asked before how I would implement a hash table in Java.
-Before going into the code, here are the steps I used to implement HashTable.
- Encapsulate the key, the value, and a link to the next entry in a HashEntry class. Create the buckets, which are an array of HashEntry. put(key, value) calculates the bucket index from the hash code of key.  If the bucket is empty, the new entry becomes the first entry of the bucket.</description>
-    </item>
-    
-    <item>
-      <title>Hello World</title>
-      <link>http://amadamala.com/posts/hello-world/</link>
-      <pubDate>Thu, 07 Apr 2016 19:11:55 -0800</pubDate>
-      
-      <guid>http://amadamala.com/posts/hello-world/</guid>
-      <description>Hello beautiful world !!
-Created this domain in Google Domains. Wrote the content on Jekyll. Pushed to github pages. Configured DNS records in Google domains. So that website can have personal url.
-Now what ?
-&amp;ndash; Anil</description>
-    </item>
-    
-  </channel>
-</rss>
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>Anil Madamala</title><link>https://amadamala.com/</link><description>Recent content on Anil Madamala</description><generator>Hugo</generator><language>en-us</language><lastBuildDate>Sat, 28 Nov 2026 09:00:00 -0800</lastBuildDate><atom:link href="https://amadamala.com/index.xml" rel="self" type="application/rss+xml"/><item><title>Optimizing an LLM judge with GEPA and an autoresearch loop</title><link>https://amadamala.com/posts/optimizing-llm-judge/</link><pubDate>Sat, 28 Nov 2026 09:00:00 -0800</pubDate><guid>https://amadamala.com/posts/optimizing-llm-judge/</guid><description>&lt;p&gt;When an LLM judge disagrees with human reviewers, the default instinct on most teams is to upgrade to a bigger, more expensive model. That instinct is usually wrong. &lt;strong&gt;Rubric calibration matters far more than model size&lt;/strong&gt;, and you do not have to do all of that calibration by hand.&lt;/p&gt;
+&lt;p&gt;Automated prompt optimizers such as standalone &lt;strong&gt;GEPA&lt;/strong&gt; and &lt;strong&gt;&lt;code&gt;autoresearch&lt;/code&gt;-style loops&lt;/strong&gt; can turn a cheap, fast model into a much better judge than an unoptimized frontier model costing 79 times more per call, for under a dollar in optimization spend. But they are not plug-and-play. Without guardrails, an optimizer will happily overfit your validation set or memorize your training examples into a bloated prompt that triples your inference bill.&lt;/p&gt;</description></item><item><title>Calibrating an LLM judge against human labels</title><link>https://amadamala.com/posts/calibrating-llm-judge/</link><pubDate>Thu, 26 Nov 2026 22:55:00 -0800</pubDate><guid>https://amadamala.com/posts/calibrating-llm-judge/</guid><description>&lt;p&gt;An LLM judge is a model that reads the output of another model and decides whether the output is good. Teams use LLM judges because people are too slow to grade every output, and exact string matching can&amp;rsquo;t grade open-ended answers.&lt;/p&gt;
+&lt;p&gt;The problem is that a judge is also a model, and a judge makes mistakes. If you report &amp;ldquo;92% of answers passed&amp;rdquo; and the judge is wrong on one answer in five, nobody knows what the 92% means. Before you trust a judge, you need to compare its decisions with decisions made by people, and then change the judge until the two agree. I call that process calibration, and I describe the steps I follow below.&lt;/p&gt;</description></item><item><title>Implementing HashTable in Java</title><link>https://amadamala.com/posts/implementing-hashtable-in-java/</link><pubDate>Fri, 08 Apr 2016 22:28:00 -0800</pubDate><guid>https://amadamala.com/posts/implementing-hashtable-in-java/</guid><description>&lt;p&gt;I have been asked before how I would implement a hash table in Java.&lt;/p&gt;
+&lt;p&gt;Before going into the code, here are the steps I used to implement &lt;code&gt;HashTable&lt;/code&gt;.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Encapsulate the key, the value, and a link to the next entry in a &lt;code&gt;HashEntry&lt;/code&gt; class.&lt;/li&gt;
+&lt;li&gt;Create the buckets, which are an array of &lt;code&gt;HashEntry&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;put(key, value)&lt;/code&gt; calculates the bucket index from the hash code of &lt;code&gt;key&lt;/code&gt;.
+&lt;ul&gt;
+&lt;li&gt;If the bucket is empty, the new entry becomes the first entry of the bucket.&lt;/li&gt;
+&lt;li&gt;If the bucket already has entries, walk the linked list of the bucket. If an entry has the same key, replace its value. Otherwise, add the new entry at the end of the linked list.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;get(key)&lt;/code&gt; calculates the bucket index, and then walks the linked list of the bucket.
+&lt;ul&gt;
+&lt;li&gt;If an entry has the same key, return its value.&lt;/li&gt;
+&lt;li&gt;If no entry has the same key, return &lt;code&gt;null&lt;/code&gt;.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;The code is not meant to be a complete solution, and it only has the bare bones. For example, the number of buckets is fixed at 16, so the linked lists get longer as you add more keys. A complete hash table creates a larger array and moves the entries when the table fills up, and it also supports removing a key.&lt;/p&gt;</description></item><item><title>Hello World</title><link>https://amadamala.com/posts/hello-world/</link><pubDate>Thu, 07 Apr 2016 19:11:55 -0800</pubDate><guid>https://amadamala.com/posts/hello-world/</guid><description>&lt;p&gt;Hello beautiful world !!&lt;/p&gt;
+&lt;p&gt;Created this domain in Google Domains.
+Wrote the content on Jekyll. Pushed to github pages.
+Configured DNS records in Google domains. So that website can have personal url.&lt;/p&gt;
+&lt;p&gt;Now what ?&lt;/p&gt;
+&lt;p&gt;&amp;ndash; Anil&lt;/p&gt;</description></item></channel></rss>

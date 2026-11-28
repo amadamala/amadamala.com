@@ -1,8 +1,6 @@
 [build]
-  command = "hugo"
+  command = "hugo --gc --minify"
   publish = "public"
 
 [build.environment]
-  # 0.56.3 is the newest Hugo that still lists posts on the
-  # home page with this theme, and Netlify can install it.
-  HUGO_VERSION = "0.56.3"
+  HUGO_VERSION = "0.170.1"

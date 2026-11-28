@@ -1,8 +1,38 @@
-baseURL = "http://amadamala.com/"
-languageCode = "en-us"
+baseURL = "https://amadamala.com/"
+locale = "en-us"
 title = "Anil Madamala"
-theme = "hyde"
+theme = "PaperMod"
+
+[pagination]
+  pagerSize = 10
 
 [params]
-  description = "I am an engineering and research leader at ServiceNow, where I manage teams that work on benchmarks, LLM evaluations, and self-improving agents. I write here about LLMs, evaluations, and self-improving agents. The opinions on this blog are my own and do not represent my employer. You can reach me at amadamala@gmail.com"
+  env = "production"
   author = "Anil Madamala"
+  description = "I am an engineering and research leader at ServiceNow, where I manage teams that work on benchmarks, LLM evaluations, and self-improving agents. I write here about LLMs, evaluations, and self-improving agents. The opinions on this blog are my own and do not represent my employer."
+  defaultTheme = "auto"
+  ShowReadingTime = true
+  ShowShareButtons = false
+  ShowPostNavLinks = true
+  ShowBreadCrumbs = true
+  ShowCodeCopyButtons = true
+  ShowToc = true
+  TocOpen = false
+
+[params.homeInfoParams]
+  Title = "Anil Madamala"
+  Content = "I am an engineering and research leader at ServiceNow, where I manage teams that work on benchmarks, LLM evaluations, and self-improving agents. I write here about LLMs, evaluations, and self-improving agents. The opinions on this blog are my own and do not represent my employer."
+
+[[params.socialIcons]]
+  name = "github"
+  url = "https://github.com/amadamala"
+
+[[params.socialIcons]]
+  name = "email"
+  url = "mailto:amadamala@gmail.com"
+
+[[menu.main]]
+  identifier = "posts"
+  name = "Posts"
+  url = "/posts/"
+  weight = 10

@@ -1,243 +1,178 @@
-<!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en-us" lang="en-us">
-<head>
-  <link href="http://gmpg.org/xfn/11" rel="profile">
-  <meta http-equiv="content-type" content="text/html; charset=utf-8">
-  <meta name="generator" content="Hugo 0.56.3" />
+<!doctype html><html lang=en dir=auto data-theme=auto><head><meta charset=utf-8><meta http-equiv=X-UA-Compatible content="IE=edge"><meta name=viewport content="width=device-width,initial-scale=1,shrink-to-fit=no"><meta name=robots content="index, follow"><title>Implementing HashTable in Java | Anil Madamala</title><meta name=keywords content><meta name=description content="I have been asked before how I would implement a hash table in Java.
+Before going into the code, here are the steps I used to implement HashTable.
 
-  
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+Encapsulate the key, the value, and a link to the next entry in a HashEntry class.
+Create the buckets, which are an array of HashEntry.
+put(key, value) calculates the bucket index from the hash code of key.
 
-  <title>Implementing HashTable in Java &middot; Anil Madamala</title>
-
-  
-  <link rel="stylesheet" href="http://amadamala.com/css/print.css" media="print">
-  <link rel="stylesheet" href="http://amadamala.com/css/poole.css">
-  <link rel="stylesheet" href="http://amadamala.com/css/syntax.css">
-  <link rel="stylesheet" href="http://amadamala.com/css/hyde.css">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Abril+Fatface|PT+Sans:400,400i,700">
-
-  
-  <link rel="apple-touch-icon-precomposed" sizes="144x144" href="/apple-touch-icon-144-precomposed.png">
-  <link rel="shortcut icon" href="/favicon.png">
-
-  
-  <link href="" rel="alternate" type="application/rss+xml" title="Anil Madamala" />
-</head>
-
-  <body class=" ">
-  <div class="sidebar">
-  <div class="container sidebar-sticky">
-    <div class="sidebar-about">
-      <a href="http://amadamala.com/"><h1>Anil Madamala</h1></a>
-      <p class="lead">
-       I am an engineering and research leader at ServiceNow, where I manage teams that work on benchmarks, LLM evaluations, and self-improving agents. I write here about LLMs, evaluations, and self-improving agents. The opinions on this blog are my own and do not represent my employer. You can reach me at amadamala@gmail.com 
-      </p>
-    </div>
-
-    <ul class="sidebar-nav">
-      <li><a href="http://amadamala.com/">Home</a> </li>
-      
-    </ul>
-
-    <p>&copy; 2026. All rights reserved. </p>
-  </div>
-</div>
-
-    <div class="content container">
-    <div class="post">
-  <h1>Implementing HashTable in Java</h1>
-  <span class="post-date">Fri, Apr 8, 2016</span>
-  
-
-<p>I have been asked before how I would implement a hash table in Java.</p>
-
-<p>Before going into the code, here are the steps I used to implement <code>HashTable</code>.</p>
-
-<ul>
-<li>Encapsulate the key, the value, and a link to the next entry in a <code>HashEntry</code> class.</li>
-<li>Create the buckets, which are an array of <code>HashEntry</code>.</li>
-<li><code>put(key, value)</code> calculates the bucket index from the hash code of <code>key</code>.
-
-<ul>
-<li>If the bucket is empty, the new entry becomes the first entry of the bucket.</li>
-<li>If the bucket already has entries, walk the linked list of the bucket. If an entry has the same key, replace its value. Otherwise, add the new entry at the end of the linked list.</li>
-</ul></li>
-<li><code>get(key)</code> calculates the bucket index, and then walks the linked list of the bucket.
-
-<ul>
-<li>If an entry has the same key, return its value.</li>
-<li>If no entry has the same key, return <code>null</code>.</li>
-</ul></li>
-</ul>
-
-<p>The code is not meant to be a complete solution, and it only has the bare bones. For example, the number of buckets is fixed at 16, so the linked lists get longer as you add more keys. A complete hash table creates a larger array and moves the entries when the table fills up, and it also supports removing a key.</p>
-
-<div class="highlight"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-java" data-lang="java"><span style="color:#66d9ef">public</span> <span style="color:#a6e22e">class</span> HashTable {
-    <span style="color:#66d9ef">private</span> <span style="color:#a6e22e">static</span> <span style="color:#66d9ef">final</span> <span style="color:#a6e22e">int</span> BUCKET_COUNT <span style="color:#f92672">=</span> 16;
-    <span style="color:#66d9ef">private</span> <span style="color:#a6e22e">final</span> HashEntry[] <span style="color:#a6e22e">buckets</span> <span style="color:#f92672">=</span> <span style="color:#66d9ef">new</span> HashEntry[BUCKET_COUNT];
-
-    <span style="color:#75715e">/**
-</span><span style="color:#75715e">     * Adds the key and value. If the key is already in
-</span><span style="color:#75715e">     * the table, replaces its value.
-</span><span style="color:#75715e">     */</span>
-    <span style="color:#66d9ef">public</span> <span style="color:#a6e22e">void</span> put(String <span style="color:#a6e22e">key</span>, String <span style="color:#a6e22e">value</span>) {
-        <span style="color:#66d9ef">int</span> <span style="color:#a6e22e">index</span> <span style="color:#f92672">=</span> getIndex(key);
-        HashEntry <span style="color:#a6e22e">entry</span> <span style="color:#f92672">=</span> buckets[index];
-        <span style="color:#66d9ef">if</span> (entry <span style="color:#f92672">==</span> <span style="color:#66d9ef">null</span>) {
-            buckets[index] <span style="color:#f92672">=</span> <span style="color:#66d9ef">new</span> HashEntry(key, value);
-            <span style="color:#66d9ef">return</span>;
-        }
-        <span style="color:#75715e">// Walk the linked list of the bucket. Update the
-</span><span style="color:#75715e"></span>        <span style="color:#75715e">// value if the key exists, or else add a new
-</span><span style="color:#75715e"></span>        <span style="color:#75715e">// entry at the end of the list.
-</span><span style="color:#75715e"></span>        <span style="color:#66d9ef">while</span> (<span style="color:#66d9ef">true</span>) {
-            <span style="color:#66d9ef">if</span> (entry.<span style="color:#a6e22e">key</span>.<span style="color:#a6e22e">equals</span>(key)) {
-                entry.<span style="color:#a6e22e">value</span> <span style="color:#f92672">=</span> value;
-                <span style="color:#66d9ef">return</span>;
-            }
-            <span style="color:#66d9ef">if</span> (entry.<span style="color:#a6e22e">next</span> <span style="color:#f92672">==</span> <span style="color:#66d9ef">null</span>) {
-                entry.<span style="color:#a6e22e">next</span> <span style="color:#f92672">=</span> <span style="color:#66d9ef">new</span> HashEntry(key, value);
-                <span style="color:#66d9ef">return</span>;
-            }
-            entry <span style="color:#f92672">=</span> entry.<span style="color:#a6e22e">next</span>;
-        }
-    }
-
-    <span style="color:#75715e">/**
-</span><span style="color:#75715e">     * Returns &#39;null&#39; if the key is not found.
-</span><span style="color:#75715e">     */</span>
-    <span style="color:#66d9ef">public</span> <span style="color:#a6e22e">String</span> get(String <span style="color:#a6e22e">key</span>) {
-        HashEntry <span style="color:#a6e22e">entry</span> <span style="color:#f92672">=</span> buckets[getIndex(key)];
-        <span style="color:#75715e">// Check the linked list of the bucket for a
-</span><span style="color:#75715e"></span>        <span style="color:#75715e">// match for the given &#39;key&#39;.
-</span><span style="color:#75715e"></span>        <span style="color:#66d9ef">while</span> (entry <span style="color:#f92672">!=</span> <span style="color:#66d9ef">null</span>) {
-            <span style="color:#66d9ef">if</span> (entry.<span style="color:#a6e22e">key</span>.<span style="color:#a6e22e">equals</span>(key)) {
-                <span style="color:#66d9ef">return</span> entry.<span style="color:#a6e22e">value</span>;
-            }
-            entry <span style="color:#f92672">=</span> entry.<span style="color:#a6e22e">next</span>;
-        }
-        <span style="color:#66d9ef">return</span> <span style="color:#66d9ef">null</span>;
-    }
-
-    <span style="color:#66d9ef">private</span> <span style="color:#a6e22e">int</span> getIndex(String <span style="color:#a6e22e">key</span>) {
-        <span style="color:#66d9ef">if</span> (key <span style="color:#f92672">==</span> <span style="color:#66d9ef">null</span>) {
-            <span style="color:#66d9ef">throw</span> <span style="color:#66d9ef">new</span> IllegalArgumentException(<span style="color:#e6db74">&#34;key is null&#34;</span>);
-        }
-        <span style="color:#75715e">// Piggy backing on the java string hashcode
-</span><span style="color:#75715e"></span>        <span style="color:#75715e">// implementation. hashCode() can be negative, and
-</span><span style="color:#75715e"></span>        <span style="color:#75715e">// floorMod keeps the index between 0 and
-</span><span style="color:#75715e"></span>        <span style="color:#75715e">// BUCKET_COUNT - 1.
-</span><span style="color:#75715e"></span>        <span style="color:#66d9ef">return</span> Math.<span style="color:#a6e22e">floorMod</span>(key.<span style="color:#a6e22e">hashCode</span>(), BUCKET_COUNT);
-    }
-
-    <span style="color:#66d9ef">private</span> <span style="color:#a6e22e">static</span> <span style="color:#66d9ef">class</span> <span style="color:#a6e22e">HashEntry</span> {
-        <span style="color:#66d9ef">final</span> <span style="color:#a6e22e">String</span> key;
-        String <span style="color:#a6e22e">value</span>;
-        <span style="color:#75715e">// Next entry in the same bucket.
-</span><span style="color:#75715e"></span>        HashEntry <span style="color:#a6e22e">next</span>;
-
-        HashEntry(String <span style="color:#a6e22e">key</span>, String <span style="color:#a6e22e">value</span>) {
-            <span style="color:#66d9ef">this</span>.<span style="color:#a6e22e">key</span> <span style="color:#f92672">=</span> key;
-            <span style="color:#66d9ef">this</span>.<span style="color:#a6e22e">value</span> <span style="color:#f92672">=</span> value;
-        }
-
-        <span style="color:#a6e22e">@Override</span>
-        <span style="color:#66d9ef">public</span> <span style="color:#a6e22e">String</span> toString() {
-            <span style="color:#66d9ef">return</span> <span style="color:#e6db74">&#34;[&#34;</span> <span style="color:#f92672">+</span> key <span style="color:#f92672">+</span> <span style="color:#e6db74">&#34;, &#34;</span> <span style="color:#f92672">+</span> value <span style="color:#f92672">+</span> <span style="color:#e6db74">&#34;]&#34;</span>;
-        }
-    }
-
-    <span style="color:#a6e22e">@Override</span>
-    <span style="color:#66d9ef">public</span> <span style="color:#a6e22e">String</span> toString() {
-        StringBuilder <span style="color:#a6e22e">hashTableStr</span> <span style="color:#f92672">=</span> <span style="color:#66d9ef">new</span> StringBuilder();
-        <span style="color:#66d9ef">for</span> (<span style="color:#66d9ef">int</span> <span style="color:#a6e22e">i</span> <span style="color:#f92672">=</span> 0; i <span style="color:#f92672">&lt;</span> buckets.<span style="color:#a6e22e">length</span>; i<span style="color:#f92672">++</span>) {
-            HashEntry <span style="color:#a6e22e">entry</span> <span style="color:#f92672">=</span> buckets[i];
-            <span style="color:#66d9ef">if</span> (entry <span style="color:#f92672">==</span> <span style="color:#66d9ef">null</span>) {
-                <span style="color:#66d9ef">continue</span>;
-            }
-            hashTableStr.<span style="color:#a6e22e">append</span>(<span style="color:#e6db74">&#34;\n bucket[&#34;</span>)
-                    .<span style="color:#a6e22e">append</span>(i)
-                    .<span style="color:#a6e22e">append</span>(<span style="color:#e6db74">&#34;] = &#34;</span>)
-                    .<span style="color:#a6e22e">append</span>(entry);
-            entry <span style="color:#f92672">=</span> entry.<span style="color:#a6e22e">next</span>;
-            <span style="color:#66d9ef">while</span> (entry <span style="color:#f92672">!=</span> <span style="color:#66d9ef">null</span>) {
-                hashTableStr.<span style="color:#a6e22e">append</span>(<span style="color:#e6db74">&#34; -&gt; &#34;</span>).<span style="color:#a6e22e">append</span>(entry);
-                entry <span style="color:#f92672">=</span> entry.<span style="color:#a6e22e">next</span>;
-            }
-        }
-        <span style="color:#66d9ef">return</span> hashTableStr.<span style="color:#a6e22e">toString</span>();
-    }
-
-    <span style="color:#66d9ef">public</span> <span style="color:#a6e22e">static</span> <span style="color:#66d9ef">void</span> <span style="color:#a6e22e">main</span>(String[] <span style="color:#a6e22e">args</span>) {
-        HashTable <span style="color:#a6e22e">hashTable</span> <span style="color:#f92672">=</span> <span style="color:#66d9ef">new</span> HashTable();
-        <span style="color:#75715e">// Put some key values.
-</span><span style="color:#75715e"></span>        <span style="color:#66d9ef">for</span> (<span style="color:#66d9ef">int</span> <span style="color:#a6e22e">i</span> <span style="color:#f92672">=</span> 0; i <span style="color:#f92672">&lt;</span> 30; i<span style="color:#f92672">++</span>) {
-            <span style="color:#66d9ef">final</span> <span style="color:#a6e22e">String</span> key <span style="color:#f92672">=</span> String.<span style="color:#a6e22e">valueOf</span>(i);
-            hashTable.<span style="color:#a6e22e">put</span>(key, key);
-        }
-
-        <span style="color:#75715e">// Print the HashTable structure
-</span><span style="color:#75715e"></span>        log(<span style="color:#e6db74">&#34;****   HashTable  ***&#34;</span>);
-        log(hashTable.<span style="color:#a6e22e">toString</span>());
-        log(<span style="color:#e6db74">&#34;\nValue for key(20) : &#34;</span> <span style="color:#f92672">+</span> hashTable.<span style="color:#a6e22e">get</span>(<span style="color:#e6db74">&#34;20&#34;</span>));
-
-        <span style="color:#75715e">// Putting an existing key replaces its value.
-</span><span style="color:#75715e"></span>        hashTable.<span style="color:#a6e22e">put</span>(<span style="color:#e6db74">&#34;20&#34;</span>, <span style="color:#e6db74">&#34;twenty&#34;</span>);
-        log(<span style="color:#e6db74">&#34;Value for key(20) after second put : &#34;</span> <span style="color:#f92672">+</span> hashTable.<span style="color:#a6e22e">get</span>(<span style="color:#e6db74">&#34;20&#34;</span>));
-
-        <span style="color:#75715e">// A key that is not in the table returns null.
-</span><span style="color:#75715e"></span>        log(<span style="color:#e6db74">&#34;Value for key(99) : &#34;</span> <span style="color:#f92672">+</span> hashTable.<span style="color:#a6e22e">get</span>(<span style="color:#e6db74">&#34;99&#34;</span>));
-
-        <span style="color:#75715e">// &#34;polygenelubricants&#34;.hashCode() is negative.
-</span><span style="color:#75715e"></span>        hashTable.<span style="color:#a6e22e">put</span>(<span style="color:#e6db74">&#34;polygenelubricants&#34;</span>, <span style="color:#e6db74">&#34;negative hash&#34;</span>);
-        log(<span style="color:#e6db74">&#34;Value for key(polygenelubricants) : &#34;</span>
-                <span style="color:#f92672">+</span> hashTable.<span style="color:#a6e22e">get</span>(<span style="color:#e6db74">&#34;polygenelubricants&#34;</span>));
-    }
-
-    <span style="color:#66d9ef">private</span> <span style="color:#a6e22e">static</span> <span style="color:#66d9ef">void</span> <span style="color:#a6e22e">log</span>(String <span style="color:#a6e22e">msg</span>) {
-        System.<span style="color:#a6e22e">out</span>.<span style="color:#a6e22e">println</span>(msg);
-    }
-}</code></pre></div>
-
-<p>Here is the console output from running the above code.</p>
-
-<div class="highlight"><pre style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4"><code class="language-text" data-lang="text">****   HashTable  ***
-
- bucket[0] = [0, 0] -&gt; [11, 11] -&gt; [22, 22]
- bucket[1] = [1, 1] -&gt; [12, 12] -&gt; [23, 23]
- bucket[2] = [2, 2] -&gt; [13, 13] -&gt; [24, 24]
- bucket[3] = [3, 3] -&gt; [14, 14] -&gt; [25, 25]
- bucket[4] = [4, 4] -&gt; [15, 15] -&gt; [26, 26]
- bucket[5] = [5, 5] -&gt; [16, 16] -&gt; [27, 27]
- bucket[6] = [6, 6] -&gt; [17, 17] -&gt; [28, 28]
- bucket[7] = [7, 7] -&gt; [18, 18] -&gt; [29, 29]
- bucket[8] = [8, 8] -&gt; [19, 19]
- bucket[9] = [9, 9]
- bucket[14] = [20, 20]
- bucket[15] = [10, 10] -&gt; [21, 21]
-
-Value for key(20) : 20
-Value for key(20) after second put : twenty
-Value for key(99) : null
-Value for key(polygenelubricants) : negative hash</code></pre></div>
-
-<h3 id="update-november-2026">Update, November 2026</h3>
-
-<p>I fixed the following problems in the first version of the code:</p>
-
-<ul>
-<li><code>get(key)</code> returned the value of the last entry in the bucket when the key was not in the table. It now returns <code>null</code>.</li>
-<li><code>put(key, value)</code> added a second entry when the key was already in the table. It now replaces the value.</li>
-<li>The bucket index was <code>key.hashCode() % 16</code>, which is negative when the hash code is negative, so <code>put</code> threw an <code>ArrayIndexOutOfBoundsException</code> for those keys. The code now uses <code>Math.floorMod</code>.</li>
-<li><code>toString()</code> numbered only the buckets that had entries, so the printed bucket numbers were wrong after the first empty bucket. It now prints the actual bucket index.</li>
-</ul>
-
-</div>
+If the bucket is empty, the new entry becomes the first entry of the bucket.
+If the bucket already has entries, walk the linked list of the bucket. If an entry has the same key, replace its value. Otherwise, add the new entry at the end of the linked list.
 
 
-    </div>
+get(key) calculates the bucket index, and then walks the linked list of the bucket.
 
-    
-  </body>
-</html>
+If an entry has the same key, return its value.
+If no entry has the same key, return null.
+
+
+
+The code is not meant to be a complete solution, and it only has the bare bones. For example, the number of buckets is fixed at 16, so the linked lists get longer as you add more keys. A complete hash table creates a larger array and moves the entries when the table fills up, and it also supports removing a key."><meta name=author content="Anil Madamala"><link rel=canonical href=https://amadamala.com/posts/implementing-hashtable-in-java/><link crossorigin=anonymous href=/assets/css/stylesheet.95ae6e9689bd0037456375629f411acbf8ed76e0e9a7599900ad281f9526dee6.css integrity="sha256-la5ulom9ADdFY3Vin0Eay/jtduDpp1mZAK0oH5Um3uY=" rel="preload stylesheet" as=style><link rel=icon href=https://amadamala.com/favicon.ico><link rel=icon type=image/png sizes=16x16 href=https://amadamala.com/favicon-16x16.png><link rel=icon type=image/png sizes=32x32 href=https://amadamala.com/favicon-32x32.png><link rel=apple-touch-icon href=https://amadamala.com/apple-touch-icon.png><link rel=mask-icon href=https://amadamala.com/safari-pinned-tab.svg><meta name=theme-color content="#2e2e33"><meta name=msapplication-TileColor content="#2e2e33"><link rel=alternate hreflang=en href=https://amadamala.com/posts/implementing-hashtable-in-java/><noscript><style>#theme-toggle,.top-link{display:none}</style><style>@media(prefers-color-scheme:dark){:root{--theme:rgb(29, 30, 32);--entry:rgb(46, 46, 51);--primary:rgb(218, 218, 219);--secondary:rgb(155, 156, 157);--tertiary:rgb(65, 66, 68);--content:rgb(196, 196, 197);--code-block-bg:rgb(46, 46, 51);--code-bg:rgb(55, 56, 62);--border:rgb(51, 51, 51);color-scheme:dark}.list{background:var(--theme)}.toc{background:var(--entry)}}</style></noscript><script>localStorage.getItem("pref-theme")==="dark"?document.querySelector("html").dataset.theme="dark":localStorage.getItem("pref-theme")==="light"?document.querySelector("html").dataset.theme="light":window.matchMedia("(prefers-color-scheme: dark)").matches?document.querySelector("html").dataset.theme="dark":document.querySelector("html").dataset.theme="light"</script><meta property="og:url" content="https://amadamala.com/posts/implementing-hashtable-in-java/"><meta property="og:site_name" content="Anil Madamala"><meta property="og:title" content="Implementing HashTable in Java"><meta property="og:description" content="I have been asked before how I would implement a hash table in Java.
+Before going into the code, here are the steps I used to implement HashTable.
+Encapsulate the key, the value, and a link to the next entry in a HashEntry class. Create the buckets, which are an array of HashEntry. put(key, value) calculates the bucket index from the hash code of key. If the bucket is empty, the new entry becomes the first entry of the bucket. If the bucket already has entries, walk the linked list of the bucket. If an entry has the same key, replace its value. Otherwise, add the new entry at the end of the linked list. get(key) calculates the bucket index, and then walks the linked list of the bucket. If an entry has the same key, return its value. If no entry has the same key, return null. The code is not meant to be a complete solution, and it only has the bare bones. For example, the number of buckets is fixed at 16, so the linked lists get longer as you add more keys. A complete hash table creates a larger array and moves the entries when the table fills up, and it also supports removing a key."><meta property="og:locale" content="en_us"><meta property="og:type" content="article"><meta property="article:section" content="posts"><meta property="article:published_time" content="2016-04-08T22:28:00-08:00"><meta property="article:modified_time" content="2016-04-08T22:28:00-08:00"><meta name=twitter:card content="summary"><meta name=twitter:title content="Implementing HashTable in Java"><meta name=twitter:description content="I have been asked before how I would implement a hash table in Java.
+Before going into the code, here are the steps I used to implement HashTable.
+Encapsulate the key, the value, and a link to the next entry in a HashEntry class. Create the buckets, which are an array of HashEntry. put(key, value) calculates the bucket index from the hash code of key. If the bucket is empty, the new entry becomes the first entry of the bucket. If the bucket already has entries, walk the linked list of the bucket. If an entry has the same key, replace its value. Otherwise, add the new entry at the end of the linked list. get(key) calculates the bucket index, and then walks the linked list of the bucket. If an entry has the same key, return its value. If no entry has the same key, return null. The code is not meant to be a complete solution, and it only has the bare bones. For example, the number of buckets is fixed at 16, so the linked lists get longer as you add more keys. A complete hash table creates a larger array and moves the entries when the table fills up, and it also supports removing a key."><script type=application/ld+json>{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Posts","item":"https://amadamala.com/posts/"},{"@type":"ListItem","position":2,"name":"Implementing HashTable in Java","item":"https://amadamala.com/posts/implementing-hashtable-in-java/"}]}</script><script type=application/ld+json>{"@context":"https://schema.org","@type":"BlogPosting","headline":"Implementing HashTable in Java","name":"Implementing HashTable in Java","description":"I have been asked before how I would implement a hash table in Java.\nBefore going into the code, here are the steps I used to implement HashTable.\nEncapsulate the key, the value, and a link to the next entry in a HashEntry class. Create the buckets, which are an array of HashEntry. put(key, value) calculates the bucket index from the hash code of key. If the bucket is empty, the new entry becomes the first entry of the bucket. If the bucket already has entries, walk the linked list of the bucket. If an entry has the same key, replace its value. Otherwise, add the new entry at the end of the linked list. get(key) calculates the bucket index, and then walks the linked list of the bucket. If an entry has the same key, return its value. If no entry has the same key, return null. The code is not meant to be a complete solution, and it only has the bare bones. For example, the number of buckets is fixed at 16, so the linked lists get longer as you add more keys. A complete hash table creates a larger array and moves the entries when the table fills up, and it also supports removing a key.\n","keywords":[],"articleBody":"I have been asked before how I would implement a hash table in Java.\nBefore going into the code, here are the steps I used to implement HashTable.\nEncapsulate the key, the value, and a link to the next entry in a HashEntry class. Create the buckets, which are an array of HashEntry. put(key, value) calculates the bucket index from the hash code of key. If the bucket is empty, the new entry becomes the first entry of the bucket. If the bucket already has entries, walk the linked list of the bucket. If an entry has the same key, replace its value. Otherwise, add the new entry at the end of the linked list. get(key) calculates the bucket index, and then walks the linked list of the bucket. If an entry has the same key, return its value. If no entry has the same key, return null. The code is not meant to be a complete solution, and it only has the bare bones. For example, the number of buckets is fixed at 16, so the linked lists get longer as you add more keys. A complete hash table creates a larger array and moves the entries when the table fills up, and it also supports removing a key.\npublic class HashTable { private static final int BUCKET_COUNT = 16; private final HashEntry[] buckets = new HashEntry[BUCKET_COUNT]; /** * Adds the key and value. If the key is already in * the table, replaces its value. */ public void put(String key, String value) { int index = getIndex(key); HashEntry entry = buckets[index]; if (entry == null) { buckets[index] = new HashEntry(key, value); return; } // Walk the linked list of the bucket. Update the // value if the key exists, or else add a new // entry at the end of the list. while (true) { if (entry.key.equals(key)) { entry.value = value; return; } if (entry.next == null) { entry.next = new HashEntry(key, value); return; } entry = entry.next; } } /** * Returns 'null' if the key is not found. */ public String get(String key) { HashEntry entry = buckets[getIndex(key)]; // Check the linked list of the bucket for a // match for the given 'key'. while (entry != null) { if (entry.key.equals(key)) { return entry.value; } entry = entry.next; } return null; } private int getIndex(String key) { if (key == null) { throw new IllegalArgumentException(\"key is null\"); } // Piggy backing on the java string hashcode // implementation. hashCode() can be negative, and // floorMod keeps the index between 0 and // BUCKET_COUNT - 1. return Math.floorMod(key.hashCode(), BUCKET_COUNT); } private static class HashEntry { final String key; String value; // Next entry in the same bucket. HashEntry next; HashEntry(String key, String value) { this.key = key; this.value = value; } @Override public String toString() { return \"[\" + key + \", \" + value + \"]\"; } } @Override public String toString() { StringBuilder hashTableStr = new StringBuilder(); for (int i = 0; i \u003c buckets.length; i++) { HashEntry entry = buckets[i]; if (entry == null) { continue; } hashTableStr.append(\"\\n bucket[\") .append(i) .append(\"] = \") .append(entry); entry = entry.next; while (entry != null) { hashTableStr.append(\" -\u003e \").append(entry); entry = entry.next; } } return hashTableStr.toString(); } public static void main(String[] args) { HashTable hashTable = new HashTable(); // Put some key values. for (int i = 0; i \u003c 30; i++) { final String key = String.valueOf(i); hashTable.put(key, key); } // Print the HashTable structure log(\"**** HashTable ***\"); log(hashTable.toString()); log(\"\\nValue for key(20) : \" + hashTable.get(\"20\")); // Putting an existing key replaces its value. hashTable.put(\"20\", \"twenty\"); log(\"Value for key(20) after second put : \" + hashTable.get(\"20\")); // A key that is not in the table returns null. log(\"Value for key(99) : \" + hashTable.get(\"99\")); // \"polygenelubricants\".hashCode() is negative. hashTable.put(\"polygenelubricants\", \"negative hash\"); log(\"Value for key(polygenelubricants) : \" + hashTable.get(\"polygenelubricants\")); } private static void log(String msg) { System.out.println(msg); } } Here is the console output from running the above code.\n**** HashTable *** bucket[0] = [0, 0] -\u003e [11, 11] -\u003e [22, 22] bucket[1] = [1, 1] -\u003e [12, 12] -\u003e [23, 23] bucket[2] = [2, 2] -\u003e [13, 13] -\u003e [24, 24] bucket[3] = [3, 3] -\u003e [14, 14] -\u003e [25, 25] bucket[4] = [4, 4] -\u003e [15, 15] -\u003e [26, 26] bucket[5] = [5, 5] -\u003e [16, 16] -\u003e [27, 27] bucket[6] = [6, 6] -\u003e [17, 17] -\u003e [28, 28] bucket[7] = [7, 7] -\u003e [18, 18] -\u003e [29, 29] bucket[8] = [8, 8] -\u003e [19, 19] bucket[9] = [9, 9] bucket[14] = [20, 20] bucket[15] = [10, 10] -\u003e [21, 21] Value for key(20) : 20 Value for key(20) after second put : twenty Value for key(99) : null Value for key(polygenelubricants) : negative hash Update, November 2026 I fixed the following problems in the first version of the code:\nget(key) returned the value of the last entry in the bucket when the key was not in the table. It now returns null. put(key, value) added a second entry when the key was already in the table. It now replaces the value. The bucket index was key.hashCode() % 16, which is negative when the hash code is negative, so put threw an ArrayIndexOutOfBoundsException for those keys. The code now uses Math.floorMod. toString() numbered only the buckets that had entries, so the printed bucket numbers were wrong after the first empty bucket. It now prints the actual bucket index. ","wordCount":"903","inLanguage":"en","datePublished":"2016-04-08T22:28:00-08:00","dateModified":"2016-04-08T22:28:00-08:00","author":{"@type":"Person","name":"Anil Madamala"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://amadamala.com/posts/implementing-hashtable-in-java/"},"publisher":{"@type":"Organization","name":"Anil Madamala","logo":{"@type":"ImageObject","url":"https://amadamala.com/favicon.ico"}}}</script></head><body id=top><header class=header><nav class=header-nav><div class=logo><a href=https://amadamala.com/ accesskey=h title="Anil Madamala (Alt + H)">Anil Madamala</a><div class=logo-switches><button id=theme-toggle class=theme-toggle accesskey=t title="(Alt + T)" aria-label="Toggle theme">
+<svg class="moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+<svg class="sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg></button></div></div><ul id=menu class=menu><li><a href=https://amadamala.com/posts/ title=Posts><span>Posts</span></a></li></ul></nav></header><main class=main><article class=post-single><header class=post-header><nav class=breadcrumbs role=navigation aria-label=Breadcrumb><a href=/>Home</a>
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-right"><polyline points="9 18 15 12 9 6"/></svg>
+<a href=/posts/>Posts</a>
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-right"><polyline points="9 18 15 12 9 6"/></svg></nav><h1 class="post-title entry-hint-parent">Implementing HashTable in Java</h1><div class=post-meta><span title=2016-04-08T22:28:00-08:00>April 8, 2016</span>&nbsp;·&nbsp;<span>5 min</span>&nbsp;·&nbsp;<span>Anil Madamala</span></div></header><details class=toc><summary accesskey=c title="(Alt + C)"><span class=title>Table of Contents</span></summary><div class=inner><ul><li><a href=#update-november-2026 aria-label="Update, November 2026">Update, November 2026</a></li></ul></div></details><div class="post-content md-content"><p>I have been asked before how I would implement a hash table in Java.</p><p>Before going into the code, here are the steps I used to implement <code>HashTable</code>.</p><ul><li>Encapsulate the key, the value, and a link to the next entry in a <code>HashEntry</code> class.</li><li>Create the buckets, which are an array of <code>HashEntry</code>.</li><li><code>put(key, value)</code> calculates the bucket index from the hash code of <code>key</code>.<ul><li>If the bucket is empty, the new entry becomes the first entry of the bucket.</li><li>If the bucket already has entries, walk the linked list of the bucket. If an entry has the same key, replace its value. Otherwise, add the new entry at the end of the linked list.</li></ul></li><li><code>get(key)</code> calculates the bucket index, and then walks the linked list of the bucket.<ul><li>If an entry has the same key, return its value.</li><li>If no entry has the same key, return <code>null</code>.</li></ul></li></ul><p>The code is not meant to be a complete solution, and it only has the bare bones. For example, the number of buckets is fixed at 16, so the linked lists get longer as you add more keys. A complete hash table creates a larger array and moves the entries when the table fills up, and it also supports removing a key.</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-java data-lang=java><span style=display:flex><span><span style=color:#66d9ef>public</span> <span style=color:#66d9ef>class</span> <span style=color:#a6e22e>HashTable</span> {
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>private</span> <span style=color:#66d9ef>static</span> <span style=color:#66d9ef>final</span> <span style=color:#66d9ef>int</span> BUCKET_COUNT <span style=color:#f92672>=</span> 16;
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>private</span> <span style=color:#66d9ef>final</span> HashEntry<span style=color:#f92672>[]</span> buckets <span style=color:#f92672>=</span> <span style=color:#66d9ef>new</span> HashEntry<span style=color:#f92672>[</span>BUCKET_COUNT<span style=color:#f92672>]</span>;
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>    <span style=color:#75715e>/**
+</span></span></span><span style=display:flex><span><span style=color:#75715e>     * Adds the key and value. If the key is already in
+</span></span></span><span style=display:flex><span><span style=color:#75715e>     * the table, replaces its value.
+</span></span></span><span style=display:flex><span><span style=color:#75715e>     */</span>
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>public</span> <span style=color:#66d9ef>void</span> <span style=color:#a6e22e>put</span>(String key, String value) {
+</span></span><span style=display:flex><span>        <span style=color:#66d9ef>int</span> index <span style=color:#f92672>=</span> getIndex(key);
+</span></span><span style=display:flex><span>        HashEntry entry <span style=color:#f92672>=</span> buckets<span style=color:#f92672>[</span>index<span style=color:#f92672>]</span>;
+</span></span><span style=display:flex><span>        <span style=color:#66d9ef>if</span> (entry <span style=color:#f92672>==</span> <span style=color:#66d9ef>null</span>) {
+</span></span><span style=display:flex><span>            buckets<span style=color:#f92672>[</span>index<span style=color:#f92672>]</span> <span style=color:#f92672>=</span> <span style=color:#66d9ef>new</span> HashEntry(key, value);
+</span></span><span style=display:flex><span>            <span style=color:#66d9ef>return</span>;
+</span></span><span style=display:flex><span>        }
+</span></span><span style=display:flex><span>        <span style=color:#75715e>// Walk the linked list of the bucket. Update the</span>
+</span></span><span style=display:flex><span>        <span style=color:#75715e>// value if the key exists, or else add a new</span>
+</span></span><span style=display:flex><span>        <span style=color:#75715e>// entry at the end of the list.</span>
+</span></span><span style=display:flex><span>        <span style=color:#66d9ef>while</span> (<span style=color:#66d9ef>true</span>) {
+</span></span><span style=display:flex><span>            <span style=color:#66d9ef>if</span> (entry.<span style=color:#a6e22e>key</span>.<span style=color:#a6e22e>equals</span>(key)) {
+</span></span><span style=display:flex><span>                entry.<span style=color:#a6e22e>value</span> <span style=color:#f92672>=</span> value;
+</span></span><span style=display:flex><span>                <span style=color:#66d9ef>return</span>;
+</span></span><span style=display:flex><span>            }
+</span></span><span style=display:flex><span>            <span style=color:#66d9ef>if</span> (entry.<span style=color:#a6e22e>next</span> <span style=color:#f92672>==</span> <span style=color:#66d9ef>null</span>) {
+</span></span><span style=display:flex><span>                entry.<span style=color:#a6e22e>next</span> <span style=color:#f92672>=</span> <span style=color:#66d9ef>new</span> HashEntry(key, value);
+</span></span><span style=display:flex><span>                <span style=color:#66d9ef>return</span>;
+</span></span><span style=display:flex><span>            }
+</span></span><span style=display:flex><span>            entry <span style=color:#f92672>=</span> entry.<span style=color:#a6e22e>next</span>;
+</span></span><span style=display:flex><span>        }
+</span></span><span style=display:flex><span>    }
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>    <span style=color:#75715e>/**
+</span></span></span><span style=display:flex><span><span style=color:#75715e>     * Returns &#39;null&#39; if the key is not found.
+</span></span></span><span style=display:flex><span><span style=color:#75715e>     */</span>
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>public</span> String <span style=color:#a6e22e>get</span>(String key) {
+</span></span><span style=display:flex><span>        HashEntry entry <span style=color:#f92672>=</span> buckets<span style=color:#f92672>[</span>getIndex(key)<span style=color:#f92672>]</span>;
+</span></span><span style=display:flex><span>        <span style=color:#75715e>// Check the linked list of the bucket for a</span>
+</span></span><span style=display:flex><span>        <span style=color:#75715e>// match for the given &#39;key&#39;.</span>
+</span></span><span style=display:flex><span>        <span style=color:#66d9ef>while</span> (entry <span style=color:#f92672>!=</span> <span style=color:#66d9ef>null</span>) {
+</span></span><span style=display:flex><span>            <span style=color:#66d9ef>if</span> (entry.<span style=color:#a6e22e>key</span>.<span style=color:#a6e22e>equals</span>(key)) {
+</span></span><span style=display:flex><span>                <span style=color:#66d9ef>return</span> entry.<span style=color:#a6e22e>value</span>;
+</span></span><span style=display:flex><span>            }
+</span></span><span style=display:flex><span>            entry <span style=color:#f92672>=</span> entry.<span style=color:#a6e22e>next</span>;
+</span></span><span style=display:flex><span>        }
+</span></span><span style=display:flex><span>        <span style=color:#66d9ef>return</span> <span style=color:#66d9ef>null</span>;
+</span></span><span style=display:flex><span>    }
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>private</span> <span style=color:#66d9ef>int</span> <span style=color:#a6e22e>getIndex</span>(String key) {
+</span></span><span style=display:flex><span>        <span style=color:#66d9ef>if</span> (key <span style=color:#f92672>==</span> <span style=color:#66d9ef>null</span>) {
+</span></span><span style=display:flex><span>            <span style=color:#66d9ef>throw</span> <span style=color:#66d9ef>new</span> IllegalArgumentException(<span style=color:#e6db74>&#34;key is null&#34;</span>);
+</span></span><span style=display:flex><span>        }
+</span></span><span style=display:flex><span>        <span style=color:#75715e>// Piggy backing on the java string hashcode</span>
+</span></span><span style=display:flex><span>        <span style=color:#75715e>// implementation. hashCode() can be negative, and</span>
+</span></span><span style=display:flex><span>        <span style=color:#75715e>// floorMod keeps the index between 0 and</span>
+</span></span><span style=display:flex><span>        <span style=color:#75715e>// BUCKET_COUNT - 1.</span>
+</span></span><span style=display:flex><span>        <span style=color:#66d9ef>return</span> Math.<span style=color:#a6e22e>floorMod</span>(key.<span style=color:#a6e22e>hashCode</span>(), BUCKET_COUNT);
+</span></span><span style=display:flex><span>    }
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>private</span> <span style=color:#66d9ef>static</span> <span style=color:#66d9ef>class</span> <span style=color:#a6e22e>HashEntry</span> {
+</span></span><span style=display:flex><span>        <span style=color:#66d9ef>final</span> String key;
+</span></span><span style=display:flex><span>        String value;
+</span></span><span style=display:flex><span>        <span style=color:#75715e>// Next entry in the same bucket.</span>
+</span></span><span style=display:flex><span>        HashEntry next;
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>        HashEntry(String key, String value) {
+</span></span><span style=display:flex><span>            <span style=color:#66d9ef>this</span>.<span style=color:#a6e22e>key</span> <span style=color:#f92672>=</span> key;
+</span></span><span style=display:flex><span>            <span style=color:#66d9ef>this</span>.<span style=color:#a6e22e>value</span> <span style=color:#f92672>=</span> value;
+</span></span><span style=display:flex><span>        }
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>        <span style=color:#a6e22e>@Override</span>
+</span></span><span style=display:flex><span>        <span style=color:#66d9ef>public</span> String <span style=color:#a6e22e>toString</span>() {
+</span></span><span style=display:flex><span>            <span style=color:#66d9ef>return</span> <span style=color:#e6db74>&#34;[&#34;</span> <span style=color:#f92672>+</span> key <span style=color:#f92672>+</span> <span style=color:#e6db74>&#34;, &#34;</span> <span style=color:#f92672>+</span> value <span style=color:#f92672>+</span> <span style=color:#e6db74>&#34;]&#34;</span>;
+</span></span><span style=display:flex><span>        }
+</span></span><span style=display:flex><span>    }
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>    <span style=color:#a6e22e>@Override</span>
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>public</span> String <span style=color:#a6e22e>toString</span>() {
+</span></span><span style=display:flex><span>        StringBuilder hashTableStr <span style=color:#f92672>=</span> <span style=color:#66d9ef>new</span> StringBuilder();
+</span></span><span style=display:flex><span>        <span style=color:#66d9ef>for</span> (<span style=color:#66d9ef>int</span> i <span style=color:#f92672>=</span> 0; i <span style=color:#f92672>&lt;</span> buckets.<span style=color:#a6e22e>length</span>; i<span style=color:#f92672>++</span>) {
+</span></span><span style=display:flex><span>            HashEntry entry <span style=color:#f92672>=</span> buckets<span style=color:#f92672>[</span>i<span style=color:#f92672>]</span>;
+</span></span><span style=display:flex><span>            <span style=color:#66d9ef>if</span> (entry <span style=color:#f92672>==</span> <span style=color:#66d9ef>null</span>) {
+</span></span><span style=display:flex><span>                <span style=color:#66d9ef>continue</span>;
+</span></span><span style=display:flex><span>            }
+</span></span><span style=display:flex><span>            hashTableStr.<span style=color:#a6e22e>append</span>(<span style=color:#e6db74>&#34;\n bucket[&#34;</span>)
+</span></span><span style=display:flex><span>                    .<span style=color:#a6e22e>append</span>(i)
+</span></span><span style=display:flex><span>                    .<span style=color:#a6e22e>append</span>(<span style=color:#e6db74>&#34;] = &#34;</span>)
+</span></span><span style=display:flex><span>                    .<span style=color:#a6e22e>append</span>(entry);
+</span></span><span style=display:flex><span>            entry <span style=color:#f92672>=</span> entry.<span style=color:#a6e22e>next</span>;
+</span></span><span style=display:flex><span>            <span style=color:#66d9ef>while</span> (entry <span style=color:#f92672>!=</span> <span style=color:#66d9ef>null</span>) {
+</span></span><span style=display:flex><span>                hashTableStr.<span style=color:#a6e22e>append</span>(<span style=color:#e6db74>&#34; -&gt; &#34;</span>).<span style=color:#a6e22e>append</span>(entry);
+</span></span><span style=display:flex><span>                entry <span style=color:#f92672>=</span> entry.<span style=color:#a6e22e>next</span>;
+</span></span><span style=display:flex><span>            }
+</span></span><span style=display:flex><span>        }
+</span></span><span style=display:flex><span>        <span style=color:#66d9ef>return</span> hashTableStr.<span style=color:#a6e22e>toString</span>();
+</span></span><span style=display:flex><span>    }
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>public</span> <span style=color:#66d9ef>static</span> <span style=color:#66d9ef>void</span> <span style=color:#a6e22e>main</span>(String<span style=color:#f92672>[]</span> args) {
+</span></span><span style=display:flex><span>        HashTable hashTable <span style=color:#f92672>=</span> <span style=color:#66d9ef>new</span> HashTable();
+</span></span><span style=display:flex><span>        <span style=color:#75715e>// Put some key values.</span>
+</span></span><span style=display:flex><span>        <span style=color:#66d9ef>for</span> (<span style=color:#66d9ef>int</span> i <span style=color:#f92672>=</span> 0; i <span style=color:#f92672>&lt;</span> 30; i<span style=color:#f92672>++</span>) {
+</span></span><span style=display:flex><span>            <span style=color:#66d9ef>final</span> String key <span style=color:#f92672>=</span> String.<span style=color:#a6e22e>valueOf</span>(i);
+</span></span><span style=display:flex><span>            hashTable.<span style=color:#a6e22e>put</span>(key, key);
+</span></span><span style=display:flex><span>        }
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>        <span style=color:#75715e>// Print the HashTable structure</span>
+</span></span><span style=display:flex><span>        log(<span style=color:#e6db74>&#34;****   HashTable  ***&#34;</span>);
+</span></span><span style=display:flex><span>        log(hashTable.<span style=color:#a6e22e>toString</span>());
+</span></span><span style=display:flex><span>        log(<span style=color:#e6db74>&#34;\nValue for key(20) : &#34;</span> <span style=color:#f92672>+</span> hashTable.<span style=color:#a6e22e>get</span>(<span style=color:#e6db74>&#34;20&#34;</span>));
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>        <span style=color:#75715e>// Putting an existing key replaces its value.</span>
+</span></span><span style=display:flex><span>        hashTable.<span style=color:#a6e22e>put</span>(<span style=color:#e6db74>&#34;20&#34;</span>, <span style=color:#e6db74>&#34;twenty&#34;</span>);
+</span></span><span style=display:flex><span>        log(<span style=color:#e6db74>&#34;Value for key(20) after second put : &#34;</span> <span style=color:#f92672>+</span> hashTable.<span style=color:#a6e22e>get</span>(<span style=color:#e6db74>&#34;20&#34;</span>));
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>        <span style=color:#75715e>// A key that is not in the table returns null.</span>
+</span></span><span style=display:flex><span>        log(<span style=color:#e6db74>&#34;Value for key(99) : &#34;</span> <span style=color:#f92672>+</span> hashTable.<span style=color:#a6e22e>get</span>(<span style=color:#e6db74>&#34;99&#34;</span>));
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>        <span style=color:#75715e>// &#34;polygenelubricants&#34;.hashCode() is negative.</span>
+</span></span><span style=display:flex><span>        hashTable.<span style=color:#a6e22e>put</span>(<span style=color:#e6db74>&#34;polygenelubricants&#34;</span>, <span style=color:#e6db74>&#34;negative hash&#34;</span>);
+</span></span><span style=display:flex><span>        log(<span style=color:#e6db74>&#34;Value for key(polygenelubricants) : &#34;</span>
+</span></span><span style=display:flex><span>                <span style=color:#f92672>+</span> hashTable.<span style=color:#a6e22e>get</span>(<span style=color:#e6db74>&#34;polygenelubricants&#34;</span>));
+</span></span><span style=display:flex><span>    }
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>private</span> <span style=color:#66d9ef>static</span> <span style=color:#66d9ef>void</span> <span style=color:#a6e22e>log</span>(String msg) {
+</span></span><span style=display:flex><span>        System.<span style=color:#a6e22e>out</span>.<span style=color:#a6e22e>println</span>(msg);
+</span></span><span style=display:flex><span>    }
+</span></span><span style=display:flex><span>}</span></span></code></pre></div><p>Here is the console output from running the above code.</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-text data-lang=text><span style=display:flex><span>****   HashTable  ***
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span> bucket[0] = [0, 0] -&gt; [11, 11] -&gt; [22, 22]
+</span></span><span style=display:flex><span> bucket[1] = [1, 1] -&gt; [12, 12] -&gt; [23, 23]
+</span></span><span style=display:flex><span> bucket[2] = [2, 2] -&gt; [13, 13] -&gt; [24, 24]
+</span></span><span style=display:flex><span> bucket[3] = [3, 3] -&gt; [14, 14] -&gt; [25, 25]
+</span></span><span style=display:flex><span> bucket[4] = [4, 4] -&gt; [15, 15] -&gt; [26, 26]
+</span></span><span style=display:flex><span> bucket[5] = [5, 5] -&gt; [16, 16] -&gt; [27, 27]
+</span></span><span style=display:flex><span> bucket[6] = [6, 6] -&gt; [17, 17] -&gt; [28, 28]
+</span></span><span style=display:flex><span> bucket[7] = [7, 7] -&gt; [18, 18] -&gt; [29, 29]
+</span></span><span style=display:flex><span> bucket[8] = [8, 8] -&gt; [19, 19]
+</span></span><span style=display:flex><span> bucket[9] = [9, 9]
+</span></span><span style=display:flex><span> bucket[14] = [20, 20]
+</span></span><span style=display:flex><span> bucket[15] = [10, 10] -&gt; [21, 21]
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>Value for key(20) : 20
+</span></span><span style=display:flex><span>Value for key(20) after second put : twenty
+</span></span><span style=display:flex><span>Value for key(99) : null
+</span></span><span style=display:flex><span>Value for key(polygenelubricants) : negative hash</span></span></code></pre></div><h3 id=update-november-2026>Update, November 2026<a hidden class=anchor aria-hidden=true href=#update-november-2026>#</a></h3><p>I fixed the following problems in the first version of the code:</p><ul><li><code>get(key)</code> returned the value of the last entry in the bucket when the key was not in the table. It now returns <code>null</code>.</li><li><code>put(key, value)</code> added a second entry when the key was already in the table. It now replaces the value.</li><li>The bucket index was <code>key.hashCode() % 16</code>, which is negative when the hash code is negative, so <code>put</code> threw an <code>ArrayIndexOutOfBoundsException</code> for those keys. The code now uses <code>Math.floorMod</code>.</li><li><code>toString()</code> numbered only the buckets that had entries, so the printed bucket numbers were wrong after the first empty bucket. It now prints the actual bucket index.</li></ul></div><footer class=post-footer><ul class=post-tags></ul><nav class=paginav><a class=prev href=https://amadamala.com/posts/calibrating-llm-judge/><span class=title>« Prev</span>
+<span>Calibrating an LLM judge against human labels</span>
+</a><a class=next href=https://amadamala.com/posts/hello-world/><span class=title>Next »</span>
+<span>Hello World</span></a></nav></footer></article></main><footer class=footer><span>&copy; 2026 <a href=https://amadamala.com/>Anil Madamala</a></span> ·
+<span>Powered by
+<a href="https://gohugo.io/?utm_source=papermod" rel=noopener target=_blank>Hugo</a> &
+<a href=https://github.com/adityatelange/hugo-PaperMod/ rel=noopener target=_blank>PaperMod</a></span></footer><a href=#top id=top-link class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey=g><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up"><polyline points="17 11 12 6 7 11"/><polyline points="17 18 12 13 7 18"/></svg>
+</a><script>let menu=document.getElementById("menu");if(menu){const e=localStorage.getItem("menu-scroll-position");e&&(menu.scrollLeft=parseInt(e,10));let t;menu.addEventListener("scroll",function(){clearTimeout(t),t=setTimeout(function(){localStorage.setItem("menu-scroll-position",menu.scrollLeft)},150)},{passive:!0})}document.querySelectorAll('a[href^="#"]').forEach(e=>{e.addEventListener("click",function(e){e.preventDefault();var n=this.getAttribute("href").substr(1);const t=document.querySelector(`[id='${decodeURIComponent(n)}']`);window.matchMedia("(prefers-reduced-motion: reduce)").matches?t.scrollIntoView():t.scrollIntoView({behavior:"smooth"}),t.tabIndex<0&&!t.hasAttribute("tabindex")&&t.setAttribute("tabindex","-1"),t.focus({preventScroll:!0}),n==="top"?history.replaceState(null,null," "):history.pushState(null,null,`#${n}`)})})</script><script>var toplink=document.getElementById("top-link"),scrollTicking=!1;window.addEventListener("scroll",function(){if(scrollTicking)return;scrollTicking=!0,requestAnimationFrame(function(){const e=window.innerHeight,t=document.body.scrollTop>e||document.documentElement.scrollTop>e;toplink.classList.toggle("hidden",!t),scrollTicking=!1})},{passive:!0})</script><script>document.getElementById("theme-toggle").addEventListener("click",()=>{const e=document.querySelector("html");e.dataset.theme==="dark"?(e.dataset.theme="light",localStorage.setItem("pref-theme","light")):(e.dataset.theme="dark",localStorage.setItem("pref-theme","dark"))})</script><script>document.querySelectorAll("pre > code").forEach(e=>{const n=e.parentNode.parentNode,t=document.createElement("button");t.classList.add("copy-code"),t.innerHTML="copy";function s(){t.innerHTML="copied!",setTimeout(()=>{t.innerHTML="copy"},2e3)}t.addEventListener("click",t=>{if("clipboard"in navigator){navigator.clipboard.writeText(e.textContent),s();return}const n=document.createRange();n.selectNodeContents(e);const o=window.getSelection();o.removeAllRanges(),o.addRange(n);try{document.execCommand("copy"),s()}catch{}o.removeRange(n)}),n.classList.contains("highlight")?n.appendChild(t):n.parentNode.firstChild==n||(e.parentNode.parentNode.parentNode.parentNode.parentNode.nodeName=="TABLE"?e.parentNode.parentNode.parentNode.parentNode.parentNode.appendChild(t):e.parentNode.appendChild(t))})</script></body></html>
